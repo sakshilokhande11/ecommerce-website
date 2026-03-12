@@ -45,11 +45,10 @@ app.use('/api/reset', resetRoutes);
 app.use('/api/payment-summary', paymentSummaryRoutes);
 
 // Static files
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Catch-all route (SAFE version)
 app.get('*', (req, res) => {
-  res.status(404).json({ error: "Route not found" });
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Error handler
