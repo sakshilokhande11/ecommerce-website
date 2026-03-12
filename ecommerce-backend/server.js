@@ -28,13 +28,11 @@ const __dirname = path.dirname(__filename);
 app.use(cors());
 app.use(express.json());
 
-// Root route
-app.get("/", (req, res) => {
-  res.json({ message: "Ecommerce API running successfully" });
-});
+// Static frontend folder
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Serve images
-app.use('/images', express.static(path.join(__dirname, 'images')));
+app.use('/images', express.static(path.join(__dirname, 'public/images')));
 
 // API routes
 app.use('/api/products', productRoutes);
@@ -44,16 +42,14 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/reset', resetRoutes);
 app.use('/api/payment-summary', paymentSummaryRoutes);
 
-// Static files
-app.use(express.static(path.join(__dirname, 'public')));
-
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+// Root route
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// Error handler
-app.use((req, res) => {
-  res.status(404).json({ error: "Route not found" });
+// Catch-all route (for frontend routing)
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 // Database sync
