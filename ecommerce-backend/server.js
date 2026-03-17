@@ -21,6 +21,8 @@ import fs from 'fs';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Fix __dirname for ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -28,10 +30,10 @@ const __dirname = path.dirname(__filename);
 app.use(cors());
 app.use(express.json());
 
-// Serve images from the images folder
+// Serve images (backend images if any)
 app.use('/images', express.static(path.join(__dirname, 'images')));
 
-// Use routes
+// API routes
 app.use('/api/products', productRoutes);
 app.use('/api/delivery-options', deliveryOptionRoutes);
 app.use('/api/cart-items', cartItemRoutes);
@@ -39,13 +41,15 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/reset', resetRoutes);
 app.use('/api/payment-summary', paymentSummaryRoutes);
 
+// ✅ FIXED: Serve frontend build from correct folder
+const frontendPath = path.join(__dirname, '../ecommerce-frontend/dist');
 
-// Serve static files from the dist folder
-app.use(express.static(path.join(__dirname, 'dist')));
+app.use(express.static(frontendPath));
 
-// Catch-all route to serve index.html for any unmatched routes
+// ✅ FIXED: Catch-all route
 app.get('*', (req, res) => {
-  const indexPath = path.join(__dirname, 'dist', 'index.html');
+  const indexPath = path.join(frontendPath, 'index.html');
+
   if (fs.existsSync(indexPath)) {
     res.sendFile(indexPath);
   } else {
@@ -53,18 +57,17 @@ app.get('*', (req, res) => {
   }
 });
 
-// Error handling middleware
-/* eslint-disable no-unused-vars */
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ error: 'Something went wrong!' });
-});
-/* eslint-enable no-unused-vars */
+// // Error handling
+// app.use((err, req, res, next) => {
+//   console.error(err.stack);
+//   res.status(500).json({ error: 'Something went wrong!' });
+// });
 
-// Sync database and load default data if none exist
+// DB setup
 await sequelize.sync();
 
 const productCount = await Product.count();
+
 if (productCount === 0) {
   const timestamp = Date.now();
 
@@ -102,5 +105,5 @@ if (productCount === 0) {
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
