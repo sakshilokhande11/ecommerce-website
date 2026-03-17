@@ -6,10 +6,10 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'https://ecommerce-2-8qzj.onrender.com'
+        target: ' https://ecommerce-website-3lyw.onrender.com'
       },
       '/images': {
-        target: 'https://ecommerce-2-8qzj.onrender.com'
+        target: ' https://ecommerce-website-3lyw.onrender.com'
       }
     }
   }
